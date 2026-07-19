@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Factura - Sistema de Facturación</title>
+    <style>
+        /* ESTILOS ORIGINALES */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #f5f5f5; padding: 20px; display: flex; justify-content: center; min-height: 100vh; }
+        .container { max-width: 1000px; width: 100%; background: white; border-radius: 8px; box-shadow: 0 2px 20px rgba(0,0,0,0.1); overflow: hidden; }
+        .invoice-header { background: #2c3e50; color: white; padding: 20px 35px; display: flex; justify-content: space-between; align-items: center; }
+        .invoice-content { display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; padding: 20px 35px; }
+        
+        .items-table { width: 100%; border-collapse: collapse; }
+        .items-table thead { background: #2c3e50; color: white; }
+        .items-table th, .items-table td { padding: 12px; border-bottom: 1px solid #eee; text-align: left; font-size: 11px; }
+        
+        .add-product-section { padding: 15px 35px; background: #f9f9f9; border-bottom: 1px solid #ddd; }
+        .form-row { display: grid; grid-template-columns: 3fr 1fr 1fr 1fr auto; gap: 10px; align-items: end; }
+        .form-group { display: flex; flex-direction: column; }
+        
+        .totals-box { background: #fafafa; padding: 20px; border: 1px solid #e0e0e0; border-radius: 6px; }
+        .total-row { display: flex; justify-content: space-between; padding: 8px 0; font-size: 12px; }
+        .grand-total { margin-top: 10px; border-top: 2px solid #2c3e50; font-weight: 700; color: #2c3e50; }
+        
+        .btn-add { background: #2c3e50; color: white; border: none; padding: 8px 16px; cursor: pointer; border-radius: 4px; font-size: 10px; }
+        .btn-remove { background: #e74c3c; color: white; border: none; padding: 4px 8px; cursor: pointer; border-radius: 3px; font-size: 10px; }
+        
+        /* IMPRESIÓN */
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white; padding: 0; }
+            .container { box-shadow: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Encabezado -->
+        <div class="invoice-header">
+            <div class="company-info">
+                <h1>TechSolutions S.A.</h1>
+            </div>
+            <div class="invoice-number no-print">
+                <button onclick="window.print()" class="btn-add">Imprimir PDF</button>
+                <button onclick="nuevaFactura()" class="btn-remove">Nueva Factura</button>
+            </div>
+        </div>
+
+        <!-- Filtros, Búsqueda y Ordenamiento -->
+        <div class="add-product-section no-print">
+            <h3>Buscador y Filtros de Producto</h3>
+            <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 10px; margin-top: 5px;">
+                <input type="text" id="id-input-busqueda" placeholder="Buscar nombre o código...">
+                <button class="btn-add" onclick="ordenarTabla('az')">A-Z</button>
+                <button class="btn-add" onclick="ordenarTabla('precio_asc')">Precio ↑</button>
+                <button class="btn-add" onclick="ordenarTabla('precio_desc')">Precio ↓</button>
+            </div>
+        </div>
+
+        <!-- Formulario -->
+        <div class="add-product-section no-print">
+            <h3>Agregar Producto</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Producto</label>
+                    <select id="id-select-producto"><option value="">--Seleccione--</option></select>
+                </div>
+                <div class="form-group">
+                    <label>Cant.</label>
+                    <input type="number" id="id-txt-cantidad" min="1" value="1">
+                </div>
+                <div class="form-group">
+                    <label>P. Unit.</label>
+                    <input type="text" id="id-txt-precio" value="$0.00" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Total</label>
+                    <input type="text" id="id-txt-total" value="$0.00" readonly>
+                </div>
+                <button class="btn-add" id="id-btn-agregar">+ Agregar</button>
+            </div>
+        </div>
+
+        <!-- Contenido -->
+        <div class="invoice-content">
+            <div class="table-container">
+                <table class="items-table" id="id-table-detalle">
+                    <thead>
+                        <tr>
+                            <th>Cod.</th><th>Descripción</th><th>P. Unit.</th><th>Cant.</th><th>Total</th><th class="no-print">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <div class="totals-box">
+                <h3>Resumen</h3>
+                <div id="resumen-estadistico" style="font-size: 10px; color: #555; margin-bottom: 10px;"></div>
+                <div class="total-row"><span>Subtotal:</span><span id="id-txt-subtotal">$0.00</span></div>
+                <div class="total-row"><span>IVA (15%):</span><span id="id-txt-iva">$0.00</span></div>
+                <div class="total-row grand-total"><span>TOTAL:</span><span id="id-txt-total-pagar">$0.00</span></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="./js/app.js" type="module"></script>
+</body>
+</html>
